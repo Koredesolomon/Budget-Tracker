@@ -6,8 +6,9 @@ export default function SignInPage() {
   return (
     <main
       style={{
-        width: 390,
-        minHeight: 844,
+        width: "100%",
+        maxWidth: 480,
+        minHeight: "100dvh",
         boxSizing: "border-box",
         padding: "96px 24px",
         background: "#F5F3EE",

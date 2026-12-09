@@ -23,7 +23,7 @@ async function Add({ searchParams }: { searchParams: Promise<Record<string, stri
   const [cats, banks] = await Promise.all([getCategories(userId), getBanks(userId)]);
 
   return (
-    <div style={{ width: "100%", maxWidth: 390, minHeight: "100dvh", background: "#FFFFFF", color: "#1A211D", fontFamily: "Inter,system-ui,sans-serif" }}>
+    <div style={{ width: "100%", maxWidth: 480, minHeight: "100dvh", background: "#FFFFFF", color: "#1A211D", fontFamily: "Inter,system-ui,sans-serif" }}>
       <form action={addTransaction} style={{ padding: "12px 20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 44 }}>
           <h1 style={{ margin: 0, fontSize: 22, lineHeight: "28px", fontWeight: 700, letterSpacing: "-0.01em" }}>Add expense</h1>

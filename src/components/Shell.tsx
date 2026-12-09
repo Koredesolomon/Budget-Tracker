@@ -39,7 +39,7 @@ export function BottomNav({ active }: { active?: string }) {
 /** Phone-width screen: scrolling content with the bottom nav pinned under it. */
 export function Screen({ active, children, nav = true }: { active?: string; children: ReactNode; nav?: boolean }) {
   return (
-    <div style={{ width: "100%", maxWidth: 390, minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#F5F3EE", color: "#1A211D", fontFamily: "Inter,system-ui,sans-serif" }}>
+    <div style={{ width: "100%", maxWidth: 480, minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#F5F3EE", color: "#1A211D", fontFamily: "Inter,system-ui,sans-serif" }}>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16, padding: "24px 20px 24px" }}>{children}</div>
       {nav && <BottomNav active={active} />}
     </div>
