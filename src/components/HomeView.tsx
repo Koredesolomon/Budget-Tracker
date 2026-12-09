@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { Bar, Screen, StatusChip, bankBadge, fallbackBadge, tone } from "@/components/Shell";
 import { ensureDefaults, getBanks, getCategories, getMonthSummary, monthRange, requireUserId } from "@/lib/data";
 import { naira, pct } from "@/lib/format";
+import { syncUser } from "@/lib/gmail";
 
 export async function Home() {
   const userId = await requireUserId();
   await ensureDefaults(userId);
+  // Pick up new bank emails after the page is sent (no-op unless Gmail is connected and a minute has passed).
+  after(() => syncUser(userId).then(() => undefined, () => undefined));
   const [sum, cats, banks] = await Promise.all([getMonthSummary(userId), getCategories(userId), getBanks(userId)]);
   const { day, daysInMonth } = monthRange();
   const month = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });

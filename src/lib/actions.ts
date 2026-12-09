@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { signOut } from "@/auth";
-import { alertKeys, banks, budgets, categories, rules, transactions } from "@/db/schema";
+import { alertKeys, banks, budgets, categories, gmailConnections, rules, transactions } from "@/db/schema";
 import { hashKey, newKey, parseAlert } from "@/lib/alerts";
+import { syncUser } from "@/lib/gmail";
 import { naira, parseQuick } from "@/lib/format";
 import { ensureDefaults, requireUserId } from "@/lib/data";
 
@@ -157,8 +158,35 @@ export async function signOutAction() {
 export async function deleteAccount(formData: FormData) {
   const userId = await requireUserId();
   if (str(formData.get("confirm")) !== "DELETE") redirect("/settings?error=confirm");
-  for (const t of [transactions, budgets, rules, alertKeys, categories, banks]) {
+  for (const t of [transactions, budgets, rules, alertKeys, gmailConnections, categories, banks]) {
     await db.delete(t).where(eq(t.userId, userId));
   }
   await signOut({ redirectTo: "/signin" });
+}
+
+// ---- Gmail ----
+
+export async function syncNow() {
+  const userId = await requireUserId();
+  await syncUser(userId, { force: true });
+  revalidatePath("/", "layout");
+}
+
+export async function saveSenders(formData: FormData) {
+  const userId = await requireUserId();
+  const senders = str(formData.get("senders"))
+    .split(/[,\n]/)
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => /^[a-z0-9@._-]{2,60}$/.test(x))
+    .slice(0, 12)
+    .join(",");
+  if (!senders) return;
+  await db.update(gmailConnections).set({ senders }).where(eq(gmailConnections.userId, userId));
+  revalidatePath("/settings");
+}
+
+export async function disconnectGmail() {
+  const userId = await requireUserId();
+  await db.delete(gmailConnections).where(eq(gmailConnections.userId, userId));
+  revalidatePath("/settings");
 }

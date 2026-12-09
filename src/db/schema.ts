@@ -49,11 +49,16 @@ export const transactions = pgTable(
       onDelete: "set null",
     }),
     // true until the user confirms the category / type on the Review screen
+    // Where it came from, e.g. "gmail:<message id>". Unique per user, so re-syncs never duplicate.
+    sourceId: text("source_id"),
     needsReview: boolean("needs_review").notNull().default(false),
     occurredAt: timestamp("occurred_at").defaultNow().notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [index("transactions_user_date_idx").on(t.userId, t.occurredAt)],
+  (t) => [
+    index("transactions_user_date_idx").on(t.userId, t.occurredAt),
+    uniqueIndex("transactions_user_source_uq").on(t.userId, t.sourceId),
+  ],
 );
 
 export const budgets = pgTable(
@@ -96,3 +101,16 @@ export const rules = pgTable(
   },
   (t) => [uniqueIndex("rules_user_keyword_uq").on(t.userId, t.keyword)],
 );
+
+// Read-only Gmail link used to pick up bank alert emails. The refresh token is encrypted.
+export const gmailConnections = pgTable("gmail_connections", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().unique(),
+  email: text("email").notNull(),
+  refreshTokenEnc: text("refresh_token_enc").notNull(),
+  // Comma-separated sender fragments, e.g. "firstbank.com.ng,opay"
+  senders: text("senders").notNull(),
+  lastSyncAt: timestamp("last_sync_at"),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
